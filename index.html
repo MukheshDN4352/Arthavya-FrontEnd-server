@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ARTHAVYA</title>
+    <script>
+      // Applies the persisted (or system) theme before React/CSS ever paint,
+      // so there's no flash of the wrong theme. Kept in sync with
+      // src/store/useThemeStore.js's storage key/shape.
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem("arthavya-theme"));
+          var theme = stored && stored.theme;
+          var resolved =
+            theme === "light" || theme === "dark"
+              ? theme
+              : window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+          document.documentElement.setAttribute("data-theme", resolved);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

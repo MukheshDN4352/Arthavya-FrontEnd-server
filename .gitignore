@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+*.local
+
+# Vite
+.vite
+
+# Environment variables — never commit real secrets, only the documented
+# example. VITE_API_URL itself isn't secret (it ends up in the built JS
+# bundle regardless), but .env.production stays out of the repo the same
+# way as every other env file — set it in the hosting platform's dashboard
+# at deploy time instead (Vercel/Netlify env vars, etc.).
+.env
+.env.*
+!.env.example
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Coverage / test output
+coverage
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

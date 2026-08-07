@@ -1,0 +1,157 @@
+/* ============================================================
+   SEMANTIC TOKENS — theme-dependent aliases over palette.css.
+   Dark is the default at :root (matches the app's existing
+   default); [data-theme="light"] overrides every value below
+   with an INDEPENDENTLY designed light theme, not an inversion.
+
+   Components should only ever reference these (via the Tailwind
+   utilities index.css bridges them into), never --palette-* and
+   never a raw hex/rgba value.
+   ============================================================ */
+
+:root {
+  /* ---- Surfaces ---- */
+  --surface: var(--palette-neutral-950);              /* page background */
+  --surface-elevated: var(--palette-neutral-850);      /* flat/elevated cards */
+  --surface-sunken: var(--palette-neutral-900);        /* inset wells: input bg, progress track */
+  --glass-surface: rgba(255, 255, 255, 0.05);          /* modal/dropdown/toast only */
+  --glass-surface-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  /* sidebar + header — aliased (not hardcoded) so they flip with the theme
+     like every other surface; var() resolves against whichever theme block
+     is active, so one declaration here covers both without duplication. */
+  --nav-surface: var(--surface-elevated);
+  --nav-border: var(--border-hairline);
+  --nav-surface-hover: var(--surface-sunken);
+  --nav-text-primary: var(--text-primary);
+  --nav-text-secondary: var(--text-secondary);
+
+  /* ---- Borders ---- */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* ---- Text ---- */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-on-primary: #ffffff;
+
+  /* ---- Brand / primary (blue — the single accent) ---- */
+  --primary: var(--palette-blue-500);
+  --primary-hover: var(--palette-blue-400);
+  --primary-active: var(--palette-blue-600);
+  --primary-subtle: rgba(59, 130, 246, 0.14);
+  --primary-subtle-border: rgba(96, 165, 250, 0.3);
+
+  /* ---- Semantic status ---- */
+  --success: var(--palette-green-500);
+  --success-subtle: rgba(16, 185, 129, 0.14);
+  --success-subtle-border: rgba(52, 211, 153, 0.28);
+
+  --danger: var(--palette-red-500);
+  --danger-hover: var(--palette-red-400);
+  --danger-subtle: rgba(244, 63, 94, 0.12);
+  --danger-subtle-border: rgba(251, 113, 133, 0.26);
+
+  --warning: var(--palette-amber-500);
+  --warning-subtle: rgba(245, 158, 11, 0.14);
+  --warning-subtle-border: rgba(251, 191, 36, 0.28);
+
+  --info: var(--primary);
+  --info-subtle: var(--primary-subtle);
+  --info-subtle-border: var(--primary-subtle-border);
+
+  /* ---- Focus ---- */
+  --focus-ring: rgba(96, 165, 250, 0.55);
+
+  /* ---- Elevation (layered soft shadows, dark = black-tinted + inset highlight) ----
+     Named --elevation-* (not --shadow-*) so index.css's @theme inline bridge
+     (--shadow-1: var(--elevation-1)) doesn't self-reference the same name. */
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
+  --elevation-2: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --elevation-3: 0 14px 38px rgba(0, 0, 0, 0.45);
+  --elevation-4: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  /* ---- Glass blur levels — the ONLY places blur should appear ----
+     Named --glass-blur-* for the same self-reference reason as elevation above. */
+  --glass-blur-xs: 8px;
+  --glass-blur-sm: 12px;
+  --glass-blur-md: 20px;
+  --glass-blur-lg: 28px;
+}
+
+:root[data-theme="light"] {
+  /* ---- Surfaces — warm neutral, never harsh #fff-on-#fff ---- */
+  --surface: var(--palette-neutral-50);
+  --surface-elevated: var(--palette-neutral-0);
+  --surface-sunken: var(--palette-neutral-100);
+  --glass-surface: rgba(255, 255, 255, 0.65);
+  --glass-surface-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(15, 23, 42, 0.08);
+
+  /* ---- Borders ---- */
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+
+  /* ---- Text ---- */
+  --text-primary: #1e293b;
+  --text-secondary: #5b6472;
+  --text-tertiary: #8992a0;
+  --text-on-primary: #ffffff;
+
+  /* ---- Brand / primary ---- */
+  --primary: var(--palette-blue-600);
+  --primary-hover: var(--palette-blue-700);
+  --primary-active: #1e40af;
+  --primary-subtle: rgba(37, 99, 235, 0.08);
+  --primary-subtle-border: rgba(37, 99, 235, 0.18);
+
+  /* ---- Semantic status (deepened slightly for AA contrast on white) ---- */
+  --success: var(--palette-green-600);
+  --success-subtle: rgba(5, 150, 105, 0.1);
+  --success-subtle-border: rgba(5, 150, 105, 0.22);
+
+  --danger: var(--palette-red-600);
+  --danger-hover: #be123c;
+  --danger-subtle: rgba(225, 29, 72, 0.08);
+  --danger-subtle-border: rgba(225, 29, 72, 0.2);
+
+  --warning: var(--palette-amber-600);
+  --warning-subtle: rgba(217, 119, 6, 0.1);
+  --warning-subtle-border: rgba(217, 119, 6, 0.22);
+
+  --info: var(--primary);
+  --info-subtle: var(--primary-subtle);
+  --info-subtle-border: var(--primary-subtle-border);
+
+  /* ---- Focus ---- */
+  --focus-ring: rgba(37, 99, 235, 0.45);
+
+  /* ---- Elevation — soft, low-opacity warm-gray, never harsh ---- */
+  --elevation-1: 0 1px 2px rgba(30, 41, 59, 0.04), 0 2px 8px rgba(30, 41, 59, 0.05);
+  --elevation-2: 0 8px 20px rgba(30, 41, 59, 0.08);
+  --elevation-3: 0 14px 32px rgba(30, 41, 59, 0.1);
+  --elevation-4: 0 24px 56px rgba(30, 41, 59, 0.14);
+
+  /* ---- Glass blur levels ---- */
+  --glass-blur-xs: 8px;
+  --glass-blur-sm: 12px;
+  --glass-blur-md: 20px;
+  --glass-blur-lg: 28px;
+}
+
+/* ============================================================
+   Non-color scales — theme-independent, defined once.
+   Kept as plain custom properties (not every one needs a
+   Tailwind utility generated for it) rather than duplicated
+   per theme above.
+   ============================================================ */
+:root {
+  /* z-index scale — reference via arbitrary value, e.g. z-(--z-modal) */
+  --z-dropdown: 30;
+  --z-sticky: 40;
+  --z-drawer: 45;
+  --z-modal-backdrop: 50;
+  --z-modal: 51;
+  --z-toast: 60;
+}

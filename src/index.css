@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@import "./styles/tokens/palette.css";
+@import "./styles/tokens/semantic.css";
+
+/* Bridges the theme-switchable semantic variables (semantic.css) into real
+   Tailwind utilities (bg-surface, text-primary, rounded-md, shadow-2, ...).
+   `inline` means Tailwind keeps referencing the CSS variable at runtime
+   instead of baking today's value in at build time — this is what lets one
+   utility class render differently under [data-theme="light"] vs dark
+   without a rebuild. */
+@theme inline {
+  --font-sans: "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-glass-surface: var(--glass-surface);
+  --color-glass-surface-strong: var(--glass-surface-strong);
+  --color-glass-border: var(--glass-border);
+  --color-nav-surface: var(--nav-surface);
+  --color-nav-border: var(--nav-border);
+  --color-nav-surface-hover: var(--nav-surface-hover);
+  --color-nav-text-primary: var(--nav-text-primary);
+  --color-nav-text-secondary: var(--nav-text-secondary);
+
+  --color-border-hairline: var(--border-hairline);
+  --color-border-strong: var(--border-strong);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-on-primary: var(--text-on-primary);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-border: var(--primary-subtle-border);
+
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-subtle-border: var(--success-subtle-border);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-subtle-border: var(--danger-subtle-border);
+
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-subtle-border: var(--warning-subtle-border);
+
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-subtle-border: var(--info-subtle-border);
+
+  --color-focus-ring: var(--focus-ring);
+
+  /* Radius scale — sm/md/lg/xl only, overrides Tailwind's default scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Layered soft-shadow elevation, 1 (resting) -> 4 (modal) */
+  --shadow-1: var(--elevation-1);
+  --shadow-2: var(--elevation-2);
+  --shadow-3: var(--elevation-3);
+  --shadow-4: var(--elevation-4);
+
+  /* Glass blur — only surfaces explicitly allowed to be glass reference these */
+  --blur-glass-xs: var(--glass-blur-xs);
+  --blur-glass-sm: var(--glass-blur-sm);
+  --blur-glass-md: var(--glass-blur-md);
+  --blur-glass-lg: var(--glass-blur-lg);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    overflow-x: hidden;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  /* Respect the OS-level reduced-motion preference everywhere — collapses
+     framer-motion/CSS transitions to near-instant instead of removing them
+     outright (some layout-affecting transitions still need to *complete*,
+     just without perceptible motion). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes premiumFade {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-premiumFade {
+  animation: premiumFade 0.18s ease-out;
+}
+
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+.animate-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    var(--color-glass-surface-strong) 50%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}
+
+/* react-day-picker — themed via tokens instead of hardcoded white values */
+.rdp {
+  background: transparent;
+  color: var(--color-text-primary);
+  --rdp-cell-size: 40px;
+}
+
+/* Below this, DatePickerField's popup shrinks to fit the viewport — the
+   7-column grid needs a smaller cell to match, or it overflows the popup. */
+@media (max-width: 380px) {
+  .rdp {
+    --rdp-cell-size: 32px;
+  }
+}
+
+.rdp-day_selected {
+  background: var(--color-primary-subtle) !important;
+  color: var(--color-primary) !important;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--color-primary-subtle-border);
+}
+
+.rdp-day:hover {
+  background: var(--color-glass-surface-strong);
+  border-radius: 14px;
+}
+
+.rdp-day_disabled {
+  opacity: 0.35;
+}

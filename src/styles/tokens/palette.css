@@ -1,0 +1,46 @@
+/* ============================================================
+   RAW PALETTE — theme-agnostic swatch primitives only.
+   Nothing here carries meaning ("this is for buttons", "this is
+   for errors") — that mapping lives one layer up, in semantic.css.
+   Components should never reference --palette-* directly.
+   ============================================================ */
+
+:root {
+  /* Neutral (the 95% of the UI) */
+  --palette-neutral-0: #ffffff;
+  --palette-neutral-25: #fbfaf8;
+  --palette-neutral-50: #f7f6f3;
+  --palette-neutral-100: #efeee9;
+  --palette-neutral-150: #e6e4dd;
+  --palette-neutral-200: #dcdad2;
+  --palette-neutral-300: #c2bfb4;
+  --palette-neutral-400: #94a3b8;
+  --palette-neutral-500: #64748b;
+  --palette-neutral-600: #475569;
+  --palette-neutral-700: #334155;
+  --palette-neutral-800: #1e293b;
+  --palette-neutral-850: #172033;
+  --palette-neutral-900: #0f1524;
+  --palette-neutral-950: #0a0e18;
+
+  /* Blue — the single primary/brand hue */
+  --palette-blue-400: #60a5fa;
+  --palette-blue-500: #3b82f6;
+  --palette-blue-600: #2563eb;
+  --palette-blue-700: #1d4ed8;
+
+  /* Green — income / success / positive, nothing else */
+  --palette-green-400: #34d399;
+  --palette-green-500: #10b981;
+  --palette-green-600: #059669;
+
+  /* Red — expense / danger / destructive, nothing else */
+  --palette-red-400: #fb7185;
+  --palette-red-500: #f43f5e;
+  --palette-red-600: #e11d48;
+
+  /* Amber — warnings only, never a CTA color */
+  --palette-amber-400: #fbbf24;
+  --palette-amber-500: #f59e0b;
+  --palette-amber-600: #d97706;
+}
