@@ -100,9 +100,9 @@ See [`.env.example`](.env.example) for the full reference.
 
 | Variable | Purpose |
 |---|---|
-| `VITE_API_URL` | Optional. The backend API's base URL (e.g. `https://arthavya-backend-server.onrender.com/api`). If unset: falls back to `http://localhost:5000/api` in dev, or the relative path `/api` in production — the latter only works if the frontend and backend are served from the same origin, which is not the case for this split-repo deployment, so it must be set for any real deployment. |
+| `VITE_API_URL` | Optional, and **must be left unset in the real Vercel deployment**. If unset: falls back to `http://localhost:5000/api` in dev, or the relative path `/api` in production. `vercel.json` rewrites `/api/*` to the Render backend, so the relative path is proxied there — the browser sees only same-origin requests, which keeps the auth cookie first-party. Setting `VITE_API_URL` to the backend's absolute URL makes the frontend call it cross-origin directly instead, which most browsers now refuse to store a `SameSite=None` cookie for (third-party cookie blocking) — this previously broke login in production silently (login succeeded, cookie never persisted). Only set it if you deliberately remove the `vercel.json` proxy rewrite. |
 
-`.env.production` is where the deployed value normally lives, but it's gitignored like every other `.env*` file (see [`lib/axios.js`](src/lib/axios.js)) — set `VITE_API_URL` directly in your hosting platform's environment variable settings instead.
+`.env.production` is where a local override would normally live, but it's gitignored like every other `.env*` file (see [`lib/axios.js`](src/lib/axios.js)) and only affects local `npm run build`/`preview` — it has no effect on the real Vercel deployment, which reads env vars from the hosting platform's dashboard instead. Check **Vercel → Project Settings → Environment Variables** and make sure `VITE_API_URL` is not set there for Production (delete it if it is).
 
 ## Available Scripts
 
