@@ -15,6 +15,11 @@ const MINUTE_MARKS = Array.from({ length: 12 }, (_, i) => i * 5); // 0,5,...,55 
 
 const FACE_OUTER_RADIUS = 98;
 const FACE_INNER_RADIUS = 56;
+// Which ring (00-11 outer vs 12-23 inner) a touch/drag point resolves to,
+// by distance from center alone — same trick a physical 24h alarm clock
+// (and Android's Material time picker) uses so the whole face is draggable,
+// not just the two rings of number buttons.
+const HOUR_RING_THRESHOLD = (FACE_OUTER_RADIUS + FACE_INNER_RADIUS) / 2;
 
 const polarPosition = (index, radius) => {
   const angleRad = ((index * 30 - 90) * Math.PI) / 180;
@@ -81,8 +86,17 @@ const TimePicker = ({ value, onChange }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const commitHour = (h24) => {
+  // Sets the hour without touching mode — used while a drag is still in
+  // progress (see handleFacePointerMove) so the dial doesn't jump to minute
+  // mode mid-gesture. commitHour (below) is the "selection finished" variant
+  // that also advances to minute mode, used by the number buttons' onClick
+  // and by endDrag once the pointer lifts.
+  const setHour = (h24) => {
     onChange(`${String(h24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+  };
+
+  const commitHour = (h24) => {
+    setHour(h24);
     setMode("minute");
   };
 
@@ -105,25 +119,52 @@ const TimePicker = ({ value, onChange }) => {
     return Math.round(angleDeg / 6) % 60;
   };
 
+  // Same idea as minuteFromPointer, but the hour ring has two rings sharing
+  // the face (00-11 outer, 12-23 inner) — distance from center resolves
+  // which one a touch/drag point lands on, so any point on the dial (not
+  // just the small number buttons) is a valid hour target.
+  const hourFromPointer = (e) => {
+    if (!faceRef.current) return null;
+    const rect = faceRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const angleDeg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
+    const base = Math.round(angleDeg / 30) % 12;
+    const distance = Math.hypot(dx, dy);
+    return distance >= HOUR_RING_THRESHOLD ? base : base + 12;
+  };
+
+  // Attached to the whole face (not just the number buttons) so tapping or
+  // dragging anywhere on the dial works, the way a physical clock does —
+  // pointerdown targeting a button still bubbles up here, and capturing on
+  // the face (not the button) keeps the drag tracking even once the pointer
+  // moves off whatever element it started on.
   const handleFacePointerDown = (e) => {
-    if (mode !== "minute") return;
-    const m = minuteFromPointer(e);
-    if (m === null) return;
+    const picked = mode === "minute" ? minuteFromPointer(e) : hourFromPointer(e);
+    if (picked === null) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
-    commitMinute(m);
+    if (mode === "minute") commitMinute(picked);
+    else setHour(picked);
   };
 
   const handleFacePointerMove = (e) => {
-    if (mode !== "minute" || !isDragging) return;
-    const m = minuteFromPointer(e);
-    if (m === null) return;
-    commitMinute(m);
+    if (!isDragging) return;
+    const picked = mode === "minute" ? minuteFromPointer(e) : hourFromPointer(e);
+    if (picked === null) return;
+    if (mode === "minute") commitMinute(picked);
+    else setHour(picked);
   };
 
   const endDrag = (e) => {
     if (!isDragging) return;
     setIsDragging(false);
+    // Mirrors the number buttons' own click behavior — finishing an hour
+    // pick (by tap or by drag-release) advances to minute mode; a minute
+    // drag just ends where it is.
+    if (mode === "hour") setMode("minute");
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -207,7 +248,7 @@ const TimePicker = ({ value, onChange }) => {
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             className={`relative w-60 h-60 mx-auto rounded-full bg-surface-sunken border border-border-hairline touch-none ${
-              mode === "minute" ? (isDragging ? "cursor-grabbing" : "cursor-grab") : ""
+              isDragging ? "cursor-grabbing" : "cursor-grab"
             }`}
           >
             {/* Hand */}
@@ -295,11 +336,9 @@ const TimePicker = ({ value, onChange }) => {
               })}
           </div>
 
-          {mode === "minute" && (
-            <p className="text-[11px] text-text-tertiary text-center mt-3">
-              Drag anywhere on the dial to fine-tune the minute
-            </p>
-          )}
+          <p className="text-[11px] text-text-tertiary text-center mt-3">
+            {mode === "minute" ? "Drag anywhere on the dial to fine-tune the minute" : "Drag anywhere on the dial to set the hour"}
+          </p>
 
           <div className="flex justify-end mt-4">
             <Button type="button" variant="primary" size="sm" onClick={() => setIsOpen(false)}>

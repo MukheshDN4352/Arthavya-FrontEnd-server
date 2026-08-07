@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { format, parse, isValid, isAfter } from "date-fns";
 import ImageUploader from "../Inputs/ImageUploader";
 import TimePicker from "../Inputs/TimePicker";
@@ -95,6 +95,19 @@ const AddExpenseForm = ({ onAddExpense, onEditExpense, initialExpense, isSubmitt
     emergencyReason: "",
     emergencyProofImages: "",
   });
+  // Emergency Override Details renders far below the fold of an already-long
+  // form — without this, "Continue as Emergency" swaps the prompt back for
+  // the full form but leaves the user staring at the top of it, with no
+  // indication the new section even appeared, unless they scroll down
+  // themselves. Scrolled into view (inside the modal's own scroll
+  // container) the instant the section mounts, instead of relying on that.
+  const emergencyFieldsRef = useRef(null);
+
+  useEffect(() => {
+    if (isEmergencyMode) {
+      emergencyFieldsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [isEmergencyMode]);
 
   const today = new Date();
 
@@ -469,16 +482,18 @@ const AddExpenseForm = ({ onAddExpense, onEditExpense, initialExpense, isSubmitt
           Emergency" was clicked on EmergencyOverridePrompt; never visible
           during normal expense entry. */}
       {isEmergencyMode && (
-        <EmergencyExpenseFields
-          emergencyType={emergencyType}
-          onEmergencyTypeChange={setEmergencyType}
-          emergencyReason={emergencyReason}
-          onEmergencyReasonChange={setEmergencyReason}
-          emergencyImages={emergencyImages}
-          onEmergencyImagesChange={setEmergencyImages}
-          errors={emergencyErrors}
-          onRemove={resetEmergencyState}
-        />
+        <div ref={emergencyFieldsRef}>
+          <EmergencyExpenseFields
+            emergencyType={emergencyType}
+            onEmergencyTypeChange={setEmergencyType}
+            emergencyReason={emergencyReason}
+            onEmergencyReasonChange={setEmergencyReason}
+            emergencyImages={emergencyImages}
+            onEmergencyImagesChange={setEmergencyImages}
+            errors={emergencyErrors}
+            onRemove={resetEmergencyState}
+          />
+        </div>
       )}
 
       {/* Submit */}
